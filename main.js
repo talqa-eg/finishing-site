@@ -156,24 +156,31 @@ function wireForm() {
 
 /* ---------- reveal on scroll ---------- */
 function wireReveal() {
-  const targets = $$(".section-head, .card, .steps li, .tile, .why-item, .quote, .faq details, .form");
-  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) {
-        en.target.classList.add("is-in");
-        io.unobserve(en.target);
-      }
-    });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return;
 
-  targets.forEach((t, i) => {
-    t.classList.add("reveal");
-    t.style.transitionDelay = `${Math.min(i % 6, 5) * 45}ms`;
-    io.observe(t);
+  const vh = window.innerHeight || 800;
+  // بس العناصر اللي تحت الشاشة الأولى — اللي فوق بتظهر على طول
+  const targets = $$(".section-head, .card, .steps li, .tile, .why-item, .quote, .faq details, .form")
+    .filter((el) => el.getBoundingClientRect().top > vh * 0.9);
+  if (!targets.length) return;
+
+  const show = (el) => { el.classList.add("is-in"); io.unobserve(el); };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) show(en.target); });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+
+  targets.forEach((el, i) => {
+    el.classList.add("reveal");
+    el.style.transitionDelay = `${Math.min(i % 6, 5) * 45}ms`;
+    io.observe(el);
   });
+
+  // شبكة أمان: أي حاجة لسه مخفية بعد ثانيتين بتظهر
+  setTimeout(() => targets.forEach((el) => {
+    if (!el.classList.contains("is-in") && el.getBoundingClientRect().top < window.innerHeight * 1.2) show(el);
+  }), 2000);
 }
 
 /* ---------- misc ---------- */

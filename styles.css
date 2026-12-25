@@ -428,3 +428,17 @@ p{margin:0}
   .site-header,.fab,.demo-bar,.form,.hero-cta{display:none !important}
   body{color:#000; background:#fff}
 }
+
+/* service icons ---------------------------------------- */
+.card-ico svg{
+  width:22px; height:22px; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
+
+/* layout refinements ----------------------------------- */
+.hero-media img{aspect-ratio:1/1}
+@media (min-width:900px){ .hero-media img{aspect-ratio:4/5} }
+
+.compare{max-width:880px; margin-inline:auto}
+.compare-range{display:block; max-width:420px; margin:8px auto 0}
+.footer-contact{justify-items:start; align-items:start}
